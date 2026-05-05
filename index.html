@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Klas 5C - Onze Leuke Apps</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Comic Sans MS', 'Comic Sans', 'Chalkboard SE', 'Marker Felt', cursive, sans-serif;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab, #f7d794);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #333;
+        }
+
+        @keyframes gradientBG {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating decorations */
+        .floating-deco {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+
+        .floating-item {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.2;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0%   { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10%  { opacity: 0.2; }
+            90%  { opacity: 0.2; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 50px 20px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            color: white;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.3rem;
+            color: rgba(255,255,255,0.9);
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+        }
+
+        /* Activity cards */
+        .activities {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            padding: 40px 30px 60px;
+            max-width: 1050px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .activity-card {
+            border-radius: 24px;
+            padding: 40px 30px;
+            text-decoration: none;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .activity-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255,255,255,0.08);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .activity-card:hover::before { opacity: 1; }
+
+        .activity-card:hover {
+            transform: translateY(-8px) scale(1.03);
+            box-shadow: 0 16px 40px rgba(0,0,0,0.25);
+        }
+
+        .card-emoji {
+            font-size: 4.5rem;
+            margin-bottom: 15px;
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.2));
+            animation: gentleBounce 3s ease-in-out infinite;
+        }
+
+        .activity-card:nth-child(1) .card-emoji { animation-delay: 0s; }
+        .activity-card:nth-child(2) .card-emoji { animation-delay: 0.5s; }
+        .activity-card:nth-child(3) .card-emoji { animation-delay: 1s; }
+
+        @keyframes gentleBounce {
+            0%, 100% { transform: translateY(0); }
+            50%      { transform: translateY(-8px); }
+        }
+
+        .card-title {
+            font-size: 1.6rem;
+            font-weight: bold;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+            margin-bottom: 8px;
+        }
+
+        .card-desc {
+            font-size: 1rem;
+            color: rgba(255,255,255,0.9);
+            line-height: 1.4;
+        }
+
+        .card-arrow {
+            margin-top: 18px;
+            font-size: 1.4rem;
+            background: rgba(255,255,255,0.25);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .activity-card:hover .card-arrow {
+            background: rgba(255,255,255,0.4);
+            transform: translateX(4px);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 10px 20px 30px;
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 { font-size: 2.2rem; }
+            .activities { padding: 25px 15px 40px; gap: 20px; }
+            .activity-card { padding: 30px 20px; }
+            .card-emoji { font-size: 3.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="floating-deco" id="floatingDeco"></div>
+
+<div class="header">
+    <h1>Welkom bij Klas 5C!</h1>
+    <p>Kies een activiteit om te beginnen</p>
+</div>
+
+<div class="activities">
+    <a href="muziekapp.html" class="activity-card" style="background: linear-gradient(135deg, #e73c7e, #ee7752);">
+        <div class="card-emoji">&#127925;</div>
+        <div class="card-title">Muziekapp</div>
+        <div class="card-desc">Luister naar liedjes! Je begint met 1 liedje, maar door tafels of Frans te oefenen speel je er meer vrij. Elke 20 goede antwoorden = een nieuw liedje!</div>
+        <div class="card-arrow">&#10145;</div>
+    </a>
+
+    <a href="tafels.html" class="activity-card" style="background: linear-gradient(135deg, #23a6d5, #23d5ab);">
+        <div class="card-emoji">&#10006;</div>
+        <div class="card-title">Tafels Oefenen</div>
+        <div class="card-desc">Oefen de tafels van vermenigvuldiging van 1 tot 12! Goede antwoorden tellen mee om liedjes vrij te spelen.</div>
+        <div class="card-arrow">&#10145;</div>
+    </a>
+
+    <a href="frans.html" class="activity-card" style="background: linear-gradient(135deg, #a18cd1, #fbc2eb);">
+        <div class="card-emoji">&#127467;&#127479;</div>
+        <div class="card-title">Franse Werkwoorden</div>
+        <div class="card-desc">Oefen het vervoegen van Franse werkwoorden! Goede antwoorden tellen mee om liedjes vrij te spelen.</div>
+        <div class="card-arrow">&#10145;</div>
+    </a>
+</div>
+
+<div class="footer">Gemaakt door de leerlingen van 5C</div>
+
+<script>
+    const container = document.getElementById('floatingDeco');
+    const symbols = ['\u2728', '\u2B50', '\uD83C\uDFB5', '\u2716', '\uD83C\uDDEB\uD83C\uDDF7', '\uD83D\uDCDA', '\u266A', '\uD83C\uDF1F'];
+    for (let i = 0; i < 16; i++) {
+        const el = document.createElement('div');
+        el.className = 'floating-item';
+        el.textContent = symbols[i % symbols.length];
+        el.style.left = Math.random() * 100 + '%';
+        el.style.fontSize = (1.2 + Math.random() * 1.5) + 'rem';
+        el.style.animationDuration = (14 + Math.random() * 18) + 's';
+        el.style.animationDelay = (Math.random() * 15) + 's';
+        container.appendChild(el);
+    }
+</script>
+</body>
+</html>

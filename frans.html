@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Franse Werkwoorden - Klas 5C</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Comic Sans MS', 'Comic Sans', 'Chalkboard SE', 'Marker Felt', cursive, sans-serif;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab, #f7d794);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #333;
+        }
+
+        @keyframes gradientBG {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Nav */
+        .nav {
+            padding: 15px 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 1.1rem;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 18px;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+            transition: background 0.2s;
+        }
+
+        .nav a:hover { background: rgba(255,255,255,0.35); }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 10px 20px 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            font-size: 2.3rem;
+            color: white;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: rgba(255,255,255,0.9);
+        }
+
+        /* Verb selector */
+        .verb-selector {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 15px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .verb-selector h3 {
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .verb-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .verb-chip {
+            padding: 6px 14px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            border: 2px solid rgba(255,255,255,0.5);
+            border-radius: 20px;
+            background: rgba(255,255,255,0.15);
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            backdrop-filter: blur(5px);
+        }
+
+        .verb-chip:hover { background: rgba(255,255,255,0.3); }
+
+        .verb-chip.active {
+            background: rgba(255,255,255,0.45);
+            border-color: white;
+        }
+
+        .verb-chip.select-all {
+            background: linear-gradient(135deg, rgba(255,107,107,0.3), rgba(78,205,196,0.3));
+        }
+
+        /* Score bar */
+        .score-bar {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            max-width: 600px;
+            margin: 15px auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .score-box {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 14px;
+            color: white;
+            font-size: 1rem;
+            backdrop-filter: blur(5px);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .streak-box {
+            background: linear-gradient(135deg, rgba(255,215,0,0.4), rgba(255,165,0,0.4));
+        }
+
+        /* Quiz card */
+        .quiz-card {
+            max-width: 520px;
+            margin: 15px auto;
+            padding: 0 20px 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .question-card {
+            background: rgba(255,255,255,0.2);
+            border-radius: 24px;
+            padding: 30px 25px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            border: 3px solid transparent;
+        }
+
+        .question-card.correct {
+            border-color: #43e97b;
+            background: rgba(67,233,123,0.25);
+        }
+
+        .question-card.wrong {
+            border-color: #f5576c;
+            background: rgba(245,87,108,0.25);
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%      { transform: translateX(-10px); }
+            40%      { transform: translateX(10px); }
+            60%      { transform: translateX(-6px); }
+            80%      { transform: translateX(6px); }
+        }
+
+        .verb-info {
+            margin-bottom: 20px;
+        }
+
+        .verb-infinitive {
+            font-size: 1.6rem;
+            color: white;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+            font-weight: bold;
+        }
+
+        .verb-meaning {
+            font-size: 0.95rem;
+            color: rgba(255,255,255,0.8);
+            margin-top: 4px;
+        }
+
+        .verb-type {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 3px 10px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.9);
+        }
+
+        .question-prompt {
+            font-size: 2.2rem;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .pronoun {
+            color: #FFE66D;
+        }
+
+        .blank {
+            display: inline-block;
+            border-bottom: 3px dashed rgba(255,255,255,0.6);
+            min-width: 120px;
+            margin: 0 4px;
+        }
+
+        .answer-row {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .answer-input {
+            width: 200px;
+            padding: 12px 16px;
+            font-size: 1.4rem;
+            font-family: inherit;
+            text-align: center;
+            border: 3px solid rgba(255,255,255,0.5);
+            border-radius: 16px;
+            background: rgba(255,255,255,0.25);
+            color: white;
+            outline: none;
+            backdrop-filter: blur(5px);
+        }
+
+        .answer-input::placeholder { color: rgba(255,255,255,0.4); }
+        .answer-input:focus { border-color: white; background: rgba(255,255,255,0.35); }
+
+        .check-btn {
+            padding: 12px 24px;
+            font-size: 1.1rem;
+            font-family: inherit;
+            font-weight: bold;
+            border: none;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.35);
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            backdrop-filter: blur(5px);
+        }
+
+        .check-btn:hover { background: rgba(255,255,255,0.5); transform: scale(1.05); }
+
+        .hint-btn {
+            margin-top: 12px;
+            padding: 8px 18px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 12px;
+            background: rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.8);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .hint-btn:hover { background: rgba(255,255,255,0.25); }
+
+        .feedback {
+            margin-top: 18px;
+            font-size: 1.3rem;
+            color: white;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+            min-height: 2em;
+            line-height: 1.4;
+        }
+
+        .correct-form {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 2px 10px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        /* Accent helper */
+        .accent-bar {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .accent-btn {
+            width: 36px;
+            height: 36px;
+            font-size: 1.1rem;
+            font-family: inherit;
+            border: 2px solid rgba(255,255,255,0.4);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.15);
+            color: white;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .accent-btn:hover {
+            background: rgba(255,255,255,0.35);
+            transform: scale(1.1);
+        }
+
+        /* Celebration */
+        .celebration {
+            position: fixed;
+            pointer-events: none;
+            z-index: 100;
+            font-size: 1.8rem;
+            animation: burstOut 1.2s ease-out forwards;
+        }
+
+        @keyframes burstOut {
+            0%   { opacity: 1; transform: translate(0, 0) scale(1); }
+            100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.4); }
+        }
+
+        .trophy-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            z-index: 200;
+            text-align: center;
+            animation: trophyPop 2.5s ease-out forwards;
+            pointer-events: none;
+        }
+
+        .trophy-popup .emoji { font-size: 4rem; display: block; }
+        .trophy-popup .text {
+            font-size: 1.4rem;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.4);
+            font-weight: bold;
+        }
+
+        @keyframes trophyPop {
+            0%   { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            25%  { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+            45%  { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+        }
+
+        @media (max-width: 500px) {
+            .header h1 { font-size: 1.7rem; }
+            .question-prompt { font-size: 1.7rem; }
+            .answer-input { width: 150px; font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="nav"><a href="index.html">&#8592; Terug naar Home</a></div>
+
+<div class="header">
+    <h1>&#127467;&#127479; Franse Werkwoorden</h1>
+    <p>Oefen het vervoegen in de tegenwoordige tijd!</p>
+    <p id="musicProgress" style="margin-top:8px;font-size:0.9rem;color:rgba(255,255,255,0.8);"></p>
+</div>
+
+<!-- Verb filter -->
+<div class="verb-selector">
+    <h3>Kies werkwoorden om te oefenen:</h3>
+    <div class="verb-chips" id="verbChips"></div>
+</div>
+
+<!-- Score -->
+<div class="score-bar">
+    <div class="score-box" id="scoreBox">Score: 0 / 0</div>
+    <div class="score-box streak-box" id="streakBox">0 op rij!</div>
+</div>
+
+<!-- Quiz -->
+<div class="quiz-card">
+    <div class="question-card" id="questionCard">
+        <div class="verb-info">
+            <div class="verb-infinitive" id="verbInfinitive">parler</div>
+            <div class="verb-meaning" id="verbMeaning">spreken</div>
+            <div class="verb-type" id="verbType">-er werkwoord</div>
+        </div>
+
+        <div class="question-prompt">
+            <span class="pronoun" id="pronounText">je</span>
+            <span class="blank" id="blankArea">&nbsp;</span>
+        </div>
+
+        <div class="answer-row">
+            <input type="text" class="answer-input" id="answerInput" placeholder="vervoeging..." autocomplete="off" spellcheck="false">
+            <button class="check-btn" id="checkBtn" onclick="checkAnswer()">Check!</button>
+        </div>
+
+        <!-- Accent helper buttons -->
+        <div class="accent-bar" id="accentBar">
+            <button class="accent-btn" onclick="insertAccent('&#233;')">&#233;</button>
+            <button class="accent-btn" onclick="insertAccent('&#232;')">&#232;</button>
+            <button class="accent-btn" onclick="insertAccent('&#234;')">&#234;</button>
+            <button class="accent-btn" onclick="insertAccent('&#235;')">&#235;</button>
+            <button class="accent-btn" onclick="insertAccent('&#224;')">&#224;</button>
+            <button class="accent-btn" onclick="insertAccent('&#226;')">&#226;</button>
+            <button class="accent-btn" onclick="insertAccent('&#238;')">&#238;</button>
+            <button class="accent-btn" onclick="insertAccent('&#244;')">&#244;</button>
+            <button class="accent-btn" onclick="insertAccent('&#251;')">&#251;</button>
+            <button class="accent-btn" onclick="insertAccent('&#231;')">&#231;</button>
+        </div>
+
+        <button class="hint-btn" id="hintBtn" onclick="showHint()">Hint tonen</button>
+
+        <div class="feedback" id="feedback"></div>
+    </div>
+</div>
+
+<script>
+// ============================================================
+// WERKWOORDEN DATA
+// ============================================================
+const verbs = [
+    {
+        infinitive: '\u00EAtre',
+        meaning: 'zijn',
+        type: 'onregelmatig',
+        conjugations: {
+            'je':         'suis',
+            'tu':         'es',
+            'il/elle':    'est',
+            'nous':       'sommes',
+            'vous':       '\u00EAtes',
+            'ils/elles':  'sont'
+        }
+    },
+    {
+        infinitive: 'avoir',
+        meaning: 'hebben',
+        type: 'onregelmatig',
+        conjugations: {
+            'je':         'ai',
+            'tu':         'as',
+            'il/elle':    'a',
+            'nous':       'avons',
+            'vous':       'avez',
+            'ils/elles':  'ont'
+        },
+        // "je" becomes "j'" for display
+        pronounOverride: { 'je': "j'" }
+    },
+    {
+        infinitive: 'aller',
+        meaning: 'gaan',
+        type: 'onregelmatig',
+        conjugations: {
+            'je':         'vais',
+            'tu':         'vas',
+            'il/elle':    'va',
+            'nous':       'allons',
+            'vous':       'allez',
+            'ils/elles':  'vont'
+        }
+    },
+    {
+        infinitive: 'faire',
+        meaning: 'doen / maken',
+        type: 'onregelmatig',
+        conjugations: {
+            'je':         'fais',
+            'tu':         'fais',
+            'il/elle':    'fait',
+            'nous':       'faisons',
+            'vous':       'faites',
+            'ils/elles':  'font'
+        }
+    },
+    {
+        infinitive: 'parler',
+        meaning: 'spreken',
+        type: '-er werkwoord',
+        conjugations: {
+            'je':         'parle',
+            'tu':         'parles',
+            'il/elle':    'parle',
+            'nous':       'parlons',
+            'vous':       'parlez',
+            'ils/elles':  'parlent'
+        }
+    },
+    {
+        infinitive: 'manger',
+        meaning: 'eten',
+        type: '-er werkwoord',
+        conjugations: {
+            'je':         'mange',
+            'tu':         'manges',
+            'il/elle':    'mange',
+            'nous':       'mangeons',
+            'vous':       'mangez',
+            'ils/elles':  'mangent'
+        }
+    },
+    {
+        infinitive: 'jouer',
+        meaning: 'spelen',
+        type: '-er werkwoord',
+        conjugations: {
+            'je':         'joue',
+            'tu':         'joues',
+            'il/elle':    'joue',
+            'nous':       'jouons',
+            'vous':       'jouez',
+            'ils/elles':  'jouent'
+        }
+    },
+    {
+        infinitive: 'finir',
+        meaning: 'eindigen',
+        type: '-ir werkwoord',
+        conjugations: {
+            'je':         'finis',
+            'tu':         'finis',
+            'il/elle':    'finit',
+            'nous':       'finissons',
+            'vous':       'finissez',
+            'ils/elles':  'finissent'
+        }
+    },
+    {
+        infinitive: 'chanter',
+        meaning: 'zingen',
+        type: '-er werkwoord',
+        conjugations: {
+            'je':         'chante',
+            'tu':         'chantes',
+            'il/elle':    'chante',
+            'nous':       'chantons',
+            'vous':       'chantez',
+            'ils/elles':  'chantent'
+        }
+    },
+    {
+        infinitive: 'venir',
+        meaning: 'komen',
+        type: 'onregelmatig',
+        conjugations: {
+            'je':         'viens',
+            'tu':         'viens',
+            'il/elle':    'vient',
+            'nous':       'venons',
+            'vous':       'venez',
+            'ils/elles':  'viennent'
+        }
+    }
+];
+
+const pronouns = ['je', 'tu', 'il/elle', 'nous', 'vous', 'ils/elles'];
+
+// ============================================================
+// GAME STATE
+// ============================================================
+let activeVerbs = new Set(verbs.map((_, i) => i)); // all active by default
+let currentVerb = null;
+let currentPronoun = '';
+let correctAnswer = '';
+let score = { correct: 0, total: 0 };
+let streak = 0;
+let waitingForNext = false;
+let hintUsed = false;
+
+const frenchPraise = [
+    'Tr\u00E8s bien!', 'Magnifique!', 'Excellent!', 'Bravo!', 'Super!',
+    'Parfait!', 'G\u00E9nial!', 'Formidable!', 'Fantastique!', 'Chapeau!'
+];
+
+const encouragement = [
+    'Bijna goed!', 'Probeer nog eens!', 'Oefening baart kunst!',
+    'Je leert snel!', 'Niet opgeven!', 'Volgende keer beter!'
+];
+
+// ============================================================
+// VERB CHIPS (filter)
+// ============================================================
+function buildVerbChips() {
+    const container = document.getElementById('verbChips');
+
+    // Select all / none
+    const allChip = document.createElement('button');
+    allChip.className = 'verb-chip select-all active';
+    allChip.textContent = 'Alle werkwoorden';
+    allChip.onclick = () => toggleAll();
+    container.appendChild(allChip);
+
+    verbs.forEach((verb, i) => {
+        const chip = document.createElement('button');
+        chip.className = 'verb-chip active';
+        chip.textContent = verb.infinitive;
+        chip.id = 'chip-' + i;
+        chip.onclick = () => toggleVerb(i);
+        container.appendChild(chip);
+    });
+}
+
+function toggleVerb(index) {
+    if (activeVerbs.has(index)) {
+        if (activeVerbs.size <= 1) return; // keep at least one
+        activeVerbs.delete(index);
+    } else {
+        activeVerbs.add(index);
+    }
+    updateChips();
+    nextQuestion();
+}
+
+function toggleAll() {
+    if (activeVerbs.size === verbs.length) {
+        // Deselect all except first
+        activeVerbs = new Set([0]);
+    } else {
+        activeVerbs = new Set(verbs.map((_, i) => i));
+    }
+    updateChips();
+    nextQuestion();
+}
+
+function updateChips() {
+    verbs.forEach((_, i) => {
+        const chip = document.getElementById('chip-' + i);
+        chip.classList.toggle('active', activeVerbs.has(i));
+    });
+    const allChip = document.querySelector('.select-all');
+    allChip.classList.toggle('active', activeVerbs.size === verbs.length);
+}
+
+// ============================================================
+// QUESTION LOGIC
+// ============================================================
+function nextQuestion() {
+    waitingForNext = false;
+    hintUsed = false;
+    const card = document.getElementById('questionCard');
+    card.className = 'question-card';
+
+    // Pick random verb from active set
+    const activeArr = [...activeVerbs];
+    const verbIndex = activeArr[Math.floor(Math.random() * activeArr.length)];
+    currentVerb = verbs[verbIndex];
+
+    // Pick random pronoun
+    currentPronoun = pronouns[Math.floor(Math.random() * pronouns.length)];
+    correctAnswer = currentVerb.conjugations[currentPronoun];
+
+    // Update display
+    document.getElementById('verbInfinitive').textContent = currentVerb.infinitive;
+    document.getElementById('verbMeaning').textContent = currentVerb.meaning;
+    document.getElementById('verbType').textContent = currentVerb.type;
+
+    // Handle special pronoun display (j' instead of je for avoir)
+    const displayPronoun = currentVerb.pronounOverride && currentVerb.pronounOverride[currentPronoun]
+        ? currentVerb.pronounOverride[currentPronoun]
+        : currentPronoun + ' ';
+    document.getElementById('pronounText').textContent = displayPronoun;
+
+    document.getElementById('feedback').textContent = '';
+    document.getElementById('hintBtn').style.display = 'inline-block';
+
+    const input = document.getElementById('answerInput');
+    input.value = '';
+    input.disabled = false;
+    input.focus();
+
+    document.getElementById('checkBtn').textContent = 'Check!';
+}
+
+function normalize(str) {
+    return str.trim().toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+function checkAnswer() {
+    if (waitingForNext) {
+        nextQuestion();
+        return;
+    }
+
+    const input = document.getElementById('answerInput');
+    const userAnswer = input.value.trim().toLowerCase();
+
+    if (!userAnswer) {
+        input.focus();
+        return;
+    }
+
+    score.total++;
+    const card = document.getElementById('questionCard');
+    const feedback = document.getElementById('feedback');
+    input.disabled = true;
+    document.getElementById('hintBtn').style.display = 'none';
+
+    const normalizedUser = normalize(userAnswer);
+    const normalizedCorrect = normalize(correctAnswer);
+
+    // Build the full correct form for display
+    const displayPronoun = currentVerb.pronounOverride && currentVerb.pronounOverride[currentPronoun]
+        ? currentVerb.pronounOverride[currentPronoun]
+        : currentPronoun + ' ';
+    const fullForm = displayPronoun + correctAnswer;
+
+    if (normalizedUser === normalizedCorrect) {
+        score.correct++;
+        streak++;
+        card.className = 'question-card correct';
+
+        const praise = frenchPraise[Math.floor(Math.random() * frenchPraise.length)];
+
+        if (userAnswer === correctAnswer) {
+            feedback.innerHTML = praise + ' <span class="correct-form">' + fullForm + '</span>';
+        } else {
+            // Correct but missing accents
+            feedback.innerHTML = praise + ' Let op de accenten: <span class="correct-form">' + fullForm + '</span>';
+        }
+
+        createCelebration();
+        trackCorrectAnswer();
+
+        if (streak === 5)  showTrophy('\u2B50', 'Tr\u00E8s bien!');
+        if (streak === 10) showTrophy('\uD83C\uDFC6', 'Magnifique!');
+        if (streak === 20) showTrophy('\uD83E\uDD47', 'Incroyable!');
+    } else {
+        streak = 0;
+        card.className = 'question-card wrong';
+        const msg = encouragement[Math.floor(Math.random() * encouragement.length)];
+        feedback.innerHTML = msg + '<br>Het juiste antwoord is: <span class="correct-form">' + fullForm + '</span>';
+    }
+
+    updateScore();
+    waitingForNext = true;
+    document.getElementById('checkBtn').textContent = 'Volgende \u27A1';
+
+    setTimeout(() => {
+        if (waitingForNext) nextQuestion();
+    }, 3000);
+}
+
+function showHint() {
+    if (hintUsed) return;
+    hintUsed = true;
+    const hint = correctAnswer.substring(0, Math.ceil(correctAnswer.length / 2)) + '...';
+    document.getElementById('feedback').textContent = 'Hint: ' + hint;
+    document.getElementById('hintBtn').style.display = 'none';
+    document.getElementById('answerInput').focus();
+}
+
+function insertAccent(char) {
+    const input = document.getElementById('answerInput');
+    const start = input.selectionStart;
+    const end = input.selectionEnd;
+    const val = input.value;
+    input.value = val.substring(0, start) + char + val.substring(end);
+    input.selectionStart = input.selectionEnd = start + 1;
+    input.focus();
+}
+
+function updateScore() {
+    document.getElementById('scoreBox').textContent = 'Score: ' + score.correct + ' / ' + score.total;
+    document.getElementById('streakBox').textContent = streak + ' op rij!';
+}
+
+// ============================================================
+// CELEBRATIONS
+// ============================================================
+function createCelebration() {
+    const card = document.getElementById('questionCard');
+    const rect = card.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 3;
+    const emojis = ['\uD83C\uDDEB\uD83C\uDDF7', '\u2B50', '\u2728', '\uD83E\uDD73', '\uD83C\uDF1F', '\uD83C\uDF89'];
+
+    for (let i = 0; i < 6; i++) {
+        const el = document.createElement('div');
+        el.className = 'celebration';
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        const angle = (i / 6) * Math.PI * 2;
+        const dist = 60 + Math.random() * 40;
+        el.style.left = cx + 'px';
+        el.style.top = cy + 'px';
+        el.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+        el.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1200);
+    }
+}
+
+function showTrophy(emoji, text) {
+    const el = document.createElement('div');
+    el.className = 'trophy-popup';
+    el.innerHTML = '<span class="emoji">' + emoji + '</span><span class="text">' + text + '</span>';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2500);
+}
+
+// ============================================================
+// MUZIEK UNLOCK TRACKING
+// ============================================================
+function trackCorrectAnswer() {
+    let total = parseInt(sessionStorage.getItem('klas5c_totalCorrect') || '0');
+    total++;
+    sessionStorage.setItem('klas5c_totalCorrect', total.toString());
+    if (total % 20 === 0) {
+        const unlocked = Math.min(1 + Math.floor(total / 20), 10);
+        showSongUnlockToast(unlocked);
+    }
+    updateMusicProgress();
+}
+
+function showSongUnlockToast(count) {
+    let toast = document.getElementById('songToast');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'songToast';
+        toast.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-100px);'
+            + 'background:linear-gradient(135deg,#43e97b,#38f9d7);color:white;padding:14px 28px;'
+            + 'border-radius:16px;font-size:1.1rem;font-family:inherit;font-weight:bold;'
+            + 'text-shadow:1px 1px 2px rgba(0,0,0,0.2);box-shadow:0 8px 25px rgba(0,0,0,0.2);'
+            + 'z-index:200;transition:transform 0.5s ease;pointer-events:none;';
+        document.body.appendChild(toast);
+    }
+    toast.textContent = '\uD83C\uDF89 Nieuw liedje vrijgespeeld in de Muziekapp! (' + count + '/10)';
+    setTimeout(() => toast.style.transform = 'translateX(-50%) translateY(0)', 50);
+    setTimeout(() => toast.style.transform = 'translateX(-50%) translateY(-100px)', 4000);
+}
+
+function updateMusicProgress() {
+    const el = document.getElementById('musicProgress');
+    if (!el) return;
+    const total = parseInt(sessionStorage.getItem('klas5c_totalCorrect') || '0');
+    const unlocked = Math.min(1 + Math.floor(total / 20), 10);
+    if (unlocked >= 10) {
+        el.textContent = '\uD83C\uDFB5 Alle liedjes vrijgespeeld!';
+    } else {
+        const remaining = 20 - (total % 20);
+        el.textContent = '\uD83C\uDFB5 ' + unlocked + '/10 liedjes \u2014 nog ' + remaining + ' goede antwoorden voor het volgende!';
+    }
+}
+
+// ============================================================
+// KEYBOARD
+// ============================================================
+document.getElementById('answerInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        checkAnswer();
+    }
+});
+
+// ============================================================
+// INIT
+// ============================================================
+buildVerbChips();
+nextQuestion();
+updateMusicProgress();
+</script>
+</body>
+</html>

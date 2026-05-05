@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tafels Oefenen - Klas 5C</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Comic Sans MS', 'Comic Sans', 'Chalkboard SE', 'Marker Felt', cursive, sans-serif;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab, #f7d794);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #333;
+        }
+
+        @keyframes gradientBG {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Nav */
+        .nav {
+            padding: 15px 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 1.1rem;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 18px;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+            transition: background 0.2s;
+        }
+
+        .nav a:hover { background: rgba(255,255,255,0.35); }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 10px 20px 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: white;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: rgba(255,255,255,0.9);
+        }
+
+        /* Table selection grid */
+        .table-select {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .table-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .table-btn {
+            padding: 16px 10px;
+            font-size: 1.3rem;
+            font-family: inherit;
+            font-weight: bold;
+            border: 3px solid rgba(255,255,255,0.5);
+            border-radius: 16px;
+            background: rgba(255,255,255,0.15);
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            backdrop-filter: blur(5px);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .table-btn:hover {
+            background: rgba(255,255,255,0.35);
+            transform: scale(1.05);
+        }
+
+        .table-btn.active {
+            background: rgba(255,255,255,0.5);
+            border-color: white;
+            transform: scale(1.05);
+        }
+
+        .mix-btn {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, rgba(255,107,107,0.4), rgba(78,205,196,0.4));
+        }
+
+        /* Quiz area */
+        .quiz-area {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 0 20px 40px;
+            position: relative;
+            z-index: 1;
+            display: none;
+        }
+
+        .quiz-area.visible { display: block; }
+
+        .score-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .score-box {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 14px;
+            color: white;
+            font-size: 1rem;
+            backdrop-filter: blur(5px);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .streak-box {
+            background: linear-gradient(135deg, rgba(255,215,0,0.4), rgba(255,165,0,0.4));
+        }
+
+        /* Question card */
+        .question-card {
+            background: rgba(255,255,255,0.2);
+            border-radius: 24px;
+            padding: 35px 25px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            border: 3px solid transparent;
+        }
+
+        .question-card.correct {
+            border-color: #43e97b;
+            background: rgba(67,233,123,0.25);
+        }
+
+        .question-card.wrong {
+            border-color: #f5576c;
+            background: rgba(245,87,108,0.25);
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%      { transform: translateX(-10px); }
+            40%      { transform: translateX(10px); }
+            60%      { transform: translateX(-6px); }
+            80%      { transform: translateX(6px); }
+        }
+
+        .question-text {
+            font-size: 2.8rem;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+
+        .answer-row {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .answer-input {
+            width: 120px;
+            padding: 14px;
+            font-size: 1.8rem;
+            font-family: inherit;
+            text-align: center;
+            border: 3px solid rgba(255,255,255,0.5);
+            border-radius: 16px;
+            background: rgba(255,255,255,0.25);
+            color: white;
+            outline: none;
+            backdrop-filter: blur(5px);
+        }
+
+        .answer-input::placeholder { color: rgba(255,255,255,0.5); }
+        .answer-input:focus { border-color: white; background: rgba(255,255,255,0.35); }
+
+        .check-btn {
+            padding: 14px 28px;
+            font-size: 1.2rem;
+            font-family: inherit;
+            font-weight: bold;
+            border: none;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.35);
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            backdrop-filter: blur(5px);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .check-btn:hover { background: rgba(255,255,255,0.5); transform: scale(1.05); }
+
+        /* Feedback */
+        .feedback {
+            margin-top: 20px;
+            font-size: 1.4rem;
+            color: white;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+            min-height: 2em;
+        }
+
+        /* Change table button */
+        .change-btn {
+            display: block;
+            margin: 20px auto 0;
+            padding: 10px 24px;
+            font-size: 1rem;
+            font-family: inherit;
+            border: 2px solid rgba(255,255,255,0.4);
+            border-radius: 14px;
+            background: rgba(255,255,255,0.15);
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .change-btn:hover { background: rgba(255,255,255,0.3); }
+
+        /* Celebration burst */
+        .celebration {
+            position: fixed;
+            pointer-events: none;
+            z-index: 100;
+            font-size: 1.8rem;
+            animation: burstOut 1.2s ease-out forwards;
+        }
+
+        @keyframes burstOut {
+            0%   { opacity: 1; transform: translate(0, 0) scale(1); }
+            100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.4); }
+        }
+
+        /* Trophy animation */
+        .trophy-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            font-size: 5rem;
+            z-index: 200;
+            animation: trophyPop 2s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes trophyPop {
+            0%   { transform: translate(-50%, -50%) scale(0) rotate(-20deg); opacity: 0; }
+            30%  { transform: translate(-50%, -50%) scale(1.3) rotate(10deg); opacity: 1; }
+            50%  { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(0.8) rotate(0deg); opacity: 0; }
+        }
+
+        @media (max-width: 500px) {
+            .header h1 { font-size: 1.8rem; }
+            .question-text { font-size: 2.2rem; }
+            .table-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="nav"><a href="index.html">&#8592; Terug naar Home</a></div>
+
+<div class="header">
+    <h1>&#10006; Tafels Oefenen</h1>
+    <p>Kies een tafel en begin met oefenen!</p>
+    <p id="musicProgress" style="margin-top:8px;font-size:0.9rem;color:rgba(255,255,255,0.8);"></p>
+</div>
+
+<div class="table-select" id="tableSelect">
+    <div class="table-grid" id="tableGrid"></div>
+</div>
+
+<div class="quiz-area" id="quizArea">
+    <div class="score-bar">
+        <div class="score-box" id="scoreBox">Score: 0 / 0</div>
+        <div class="score-box streak-box" id="streakBox">0 op rij!</div>
+    </div>
+
+    <div class="question-card" id="questionCard">
+        <div class="question-text" id="questionText">7 x 8 = ?</div>
+        <div class="answer-row">
+            <input type="number" class="answer-input" id="answerInput" placeholder="?" autocomplete="off">
+            <button class="check-btn" id="checkBtn" onclick="checkAnswer()">Check!</button>
+        </div>
+        <div class="feedback" id="feedback"></div>
+    </div>
+
+    <button class="change-btn" onclick="showTableSelect()">Andere tafel kiezen</button>
+</div>
+
+<script>
+// ============================================================
+// GAME STATE
+// ============================================================
+let selectedTable = null; // 1-12 or 'mix'
+let currentA = 0;
+let currentB = 0;
+let correctAnswer = 0;
+let score = { correct: 0, total: 0 };
+let streak = 0;
+let bestStreak = 0;
+let waitingForNext = false;
+
+const positiveMessages = [
+    'Super!', 'Geweldig!', 'Top!', 'Goed zo!', 'Fantastisch!',
+    'Uitstekend!', 'Bravo!', 'Knap!', 'Perfect!', 'Helemaal goed!'
+];
+
+const encourageMessages = [
+    'Bijna!', 'Volgende keer beter!', 'Oefening baart kunst!',
+    'Probeer het nog eens!', 'Niet opgeven!', 'Je kan het!'
+];
+
+// ============================================================
+// UI SETUP
+// ============================================================
+function buildTableGrid() {
+    const grid = document.getElementById('tableGrid');
+
+    for (let i = 1; i <= 12; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'table-btn';
+        btn.textContent = 'x ' + i;
+        btn.onclick = () => selectTable(i);
+        grid.appendChild(btn);
+    }
+
+    const mixBtn = document.createElement('button');
+    mixBtn.className = 'table-btn mix-btn';
+    mixBtn.textContent = 'Mix (alles door elkaar!)';
+    mixBtn.onclick = () => selectTable('mix');
+    grid.appendChild(mixBtn);
+}
+
+function selectTable(table) {
+    selectedTable = table;
+    score = { correct: 0, total: 0 };
+    streak = 0;
+    bestStreak = 0;
+    updateScore();
+
+    document.getElementById('tableSelect').style.display = 'none';
+    document.getElementById('quizArea').classList.add('visible');
+
+    // Highlight selected button
+    document.querySelectorAll('.table-btn').forEach(btn => btn.classList.remove('active'));
+    if (typeof table === 'number') {
+        document.querySelectorAll('.table-btn')[table - 1].classList.add('active');
+    } else {
+        document.querySelector('.mix-btn').classList.add('active');
+    }
+
+    nextQuestion();
+}
+
+function showTableSelect() {
+    document.getElementById('tableSelect').style.display = 'block';
+    document.getElementById('quizArea').classList.remove('visible');
+}
+
+// ============================================================
+// QUESTION LOGIC
+// ============================================================
+function nextQuestion() {
+    waitingForNext = false;
+    const card = document.getElementById('questionCard');
+    card.className = 'question-card';
+
+    if (selectedTable === 'mix') {
+        currentA = Math.floor(Math.random() * 12) + 1;
+        currentB = Math.floor(Math.random() * 12) + 1;
+    } else {
+        currentA = selectedTable;
+        currentB = Math.floor(Math.random() * 12) + 1;
+        // Sometimes swap for variety
+        if (Math.random() > 0.5) {
+            [currentA, currentB] = [currentB, currentA];
+        }
+    }
+
+    correctAnswer = currentA * currentB;
+    document.getElementById('questionText').textContent = currentA + ' \u00D7 ' + currentB + ' = ?';
+    document.getElementById('feedback').textContent = '';
+
+    const input = document.getElementById('answerInput');
+    input.value = '';
+    input.disabled = false;
+    input.focus();
+
+    document.getElementById('checkBtn').textContent = 'Check!';
+}
+
+function checkAnswer() {
+    if (waitingForNext) {
+        nextQuestion();
+        return;
+    }
+
+    const input = document.getElementById('answerInput');
+    const userAnswer = parseInt(input.value);
+
+    if (isNaN(userAnswer)) {
+        input.focus();
+        return;
+    }
+
+    score.total++;
+    const card = document.getElementById('questionCard');
+    const feedback = document.getElementById('feedback');
+    input.disabled = true;
+
+    if (userAnswer === correctAnswer) {
+        score.correct++;
+        streak++;
+        if (streak > bestStreak) bestStreak = streak;
+
+        card.className = 'question-card correct';
+        const msg = positiveMessages[Math.floor(Math.random() * positiveMessages.length)];
+        feedback.textContent = msg;
+        createCelebration();
+        trackCorrectAnswer();
+
+        // Special celebration at milestones
+        if (streak === 10) showTrophy('\uD83C\uDFC6');
+        if (streak === 20) showTrophy('\uD83E\uDD47');
+        if (streak === 5) showTrophy('\u2B50');
+    } else {
+        streak = 0;
+        card.className = 'question-card wrong';
+        const msg = encourageMessages[Math.floor(Math.random() * encourageMessages.length)];
+        feedback.textContent = msg + ' Het juiste antwoord is ' + correctAnswer;
+    }
+
+    updateScore();
+    waitingForNext = true;
+    document.getElementById('checkBtn').textContent = 'Volgende \u27A1';
+
+    // Auto-advance after delay
+    setTimeout(() => {
+        if (waitingForNext) nextQuestion();
+    }, 2500);
+}
+
+function updateScore() {
+    document.getElementById('scoreBox').textContent = 'Score: ' + score.correct + ' / ' + score.total;
+    document.getElementById('streakBox').textContent = streak + ' op rij!';
+}
+
+// ============================================================
+// CELEBRATIONS
+// ============================================================
+function createCelebration() {
+    const card = document.getElementById('questionCard');
+    const rect = card.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const emojis = ['\u2B50', '\u2728', '\uD83C\uDF1F', '\uD83C\uDF89', '\uD83E\uDD73', '\u2705'];
+
+    for (let i = 0; i < 8; i++) {
+        const el = document.createElement('div');
+        el.className = 'celebration';
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        const angle = (i / 8) * Math.PI * 2;
+        const dist = 70 + Math.random() * 50;
+        el.style.left = cx + 'px';
+        el.style.top = cy + 'px';
+        el.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+        el.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1200);
+    }
+}
+
+function showTrophy(emoji) {
+    const el = document.createElement('div');
+    el.className = 'trophy-popup';
+    el.textContent = emoji;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2000);
+}
+
+// ============================================================
+// MUZIEK UNLOCK TRACKING
+// ============================================================
+function trackCorrectAnswer() {
+    let total = parseInt(sessionStorage.getItem('klas5c_totalCorrect') || '0');
+    total++;
+    sessionStorage.setItem('klas5c_totalCorrect', total.toString());
+    if (total % 20 === 0) {
+        const unlocked = Math.min(1 + Math.floor(total / 20), 10);
+        showSongUnlockToast(unlocked);
+    }
+    updateMusicProgress();
+}
+
+function showSongUnlockToast(count) {
+    let toast = document.getElementById('songToast');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'songToast';
+        toast.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-100px);'
+            + 'background:linear-gradient(135deg,#43e97b,#38f9d7);color:white;padding:14px 28px;'
+            + 'border-radius:16px;font-size:1.1rem;font-family:inherit;font-weight:bold;'
+            + 'text-shadow:1px 1px 2px rgba(0,0,0,0.2);box-shadow:0 8px 25px rgba(0,0,0,0.2);'
+            + 'z-index:200;transition:transform 0.5s ease;pointer-events:none;';
+        document.body.appendChild(toast);
+    }
+    toast.textContent = '\uD83C\uDF89 Nieuw liedje vrijgespeeld in de Muziekapp! (' + count + '/10)';
+    setTimeout(() => toast.style.transform = 'translateX(-50%) translateY(0)', 50);
+    setTimeout(() => toast.style.transform = 'translateX(-50%) translateY(-100px)', 4000);
+}
+
+function updateMusicProgress() {
+    const el = document.getElementById('musicProgress');
+    if (!el) return;
+    const total = parseInt(sessionStorage.getItem('klas5c_totalCorrect') || '0');
+    const unlocked = Math.min(1 + Math.floor(total / 20), 10);
+    if (unlocked >= 10) {
+        el.textContent = '\uD83C\uDFB5 Alle liedjes vrijgespeeld!';
+    } else {
+        const remaining = 20 - (total % 20);
+        el.textContent = '\uD83C\uDFB5 ' + unlocked + '/10 liedjes \u2014 nog ' + remaining + ' goede antwoorden voor het volgende!';
+    }
+}
+
+// ============================================================
+// KEYBOARD HANDLER
+// ============================================================
+document.getElementById('answerInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        checkAnswer();
+    }
+});
+
+// ============================================================
+// INIT
+// ============================================================
+buildTableGrid();
+updateMusicProgress();
+</script>
+</body>
+</html>

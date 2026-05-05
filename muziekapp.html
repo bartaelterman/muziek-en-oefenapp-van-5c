@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Muziekapp van 5C</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Comic Sans MS', 'Comic Sans', 'Chalkboard SE', 'Marker Felt', cursive, sans-serif;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab, #f7d794);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #333;
+        }
+
+        @keyframes gradientBG {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Nav */
+        .nav {
+            padding: 15px 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 1.1rem;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 18px;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+            transition: background 0.2s;
+        }
+
+        .nav a:hover { background: rgba(255,255,255,0.35); }
+
+        /* Unlock progress bar */
+        .unlock-bar {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 10px 20px;
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .unlock-text {
+            color: white;
+            font-size: 1rem;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+            margin-bottom: 8px;
+        }
+
+        .unlock-track {
+            width: 100%;
+            height: 14px;
+            background: rgba(0,0,0,0.15);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .unlock-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f7d794, #f5576c, #a18cd1);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .unlock-hint {
+            color: rgba(255,255,255,0.8);
+            font-size: 0.85rem;
+            margin-top: 6px;
+        }
+
+        .unlock-hint a {
+            color: white;
+            text-decoration: underline;
+        }
+
+        /* Locked card */
+        .song-card.locked {
+            cursor: default;
+            filter: grayscale(0.6) brightness(0.7);
+        }
+
+        .song-card.locked:hover {
+            transform: none;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .song-card.locked .play-btn {
+            opacity: 0.4;
+        }
+
+        .song-card.locked .download-btn {
+            display: none;
+        }
+
+        .lock-overlay {
+            font-size: 2rem;
+            margin-top: 5px;
+        }
+
+        /* New song unlocked toast */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-family: inherit;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            z-index: 200;
+            transition: transform 0.5s ease;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Floating music notes */
+        .floating-notes {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .floating-note {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.2;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0%   { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10%  { opacity: 0.25; }
+            90%  { opacity: 0.25; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 30px 20px 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: white;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.9);
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+        }
+
+        /* Visualizer */
+        .visualizer-container {
+            display: flex;
+            justify-content: center;
+            padding: 15px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        #visualizer {
+            width: 100%;
+            max-width: 700px;
+            height: 80px;
+            border-radius: 16px;
+            background: rgba(0,0,0,0.15);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Song grid */
+        .songs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            padding: 20px 30px 40px;
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Song card */
+        .song-card {
+            border-radius: 20px;
+            padding: 25px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            min-height: 220px;
+            justify-content: center;
+        }
+
+        .song-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.25);
+        }
+
+        .song-card.playing {
+            animation: pulse 1.5s ease-in-out infinite;
+            box-shadow: 0 0 30px rgba(255,255,255,0.5), 0 12px 35px rgba(0,0,0,0.25);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50%      { transform: scale(1.03); }
+        }
+
+        .song-emoji {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.2));
+        }
+
+        .song-card.playing .song-emoji {
+            animation: bounce 0.6s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50%      { transform: translateY(-10px); }
+        }
+
+        .song-name {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+            margin-bottom: 4px;
+        }
+
+        .song-desc {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.85);
+            margin-bottom: 15px;
+        }
+
+        .play-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            border: 3px solid white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s, transform 0.2s;
+            backdrop-filter: blur(5px);
+        }
+
+        .song-card:hover .play-btn {
+            background: rgba(255,255,255,0.5);
+            transform: scale(1.1);
+        }
+
+        .play-icon {
+            width: 0; height: 0;
+            border-style: solid;
+            border-width: 10px 0 10px 18px;
+            border-color: transparent transparent transparent white;
+            margin-left: 4px;
+        }
+
+        .stop-icon {
+            width: 18px;
+            height: 18px;
+            background: white;
+            border-radius: 3px;
+        }
+
+        /* Progress bar */
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: rgba(0,0,0,0.15);
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: rgba(255,255,255,0.7);
+            border-radius: 0 3px 3px 0;
+            transition: width 0.1s linear;
+        }
+
+        /* Download button */
+        .download-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(255,255,255,0.3);
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+            backdrop-filter: blur(5px);
+        }
+
+        .download-btn:hover {
+            background: rgba(255,255,255,0.5);
+        }
+
+        /* Mini equalizer on playing card */
+        .mini-eq {
+            display: none;
+            gap: 3px;
+            align-items: flex-end;
+            height: 20px;
+            margin-top: 8px;
+        }
+
+        .song-card.playing .mini-eq {
+            display: flex;
+        }
+
+        .eq-bar {
+            width: 4px;
+            background: rgba(255,255,255,0.8);
+            border-radius: 2px;
+            animation: eqBounce 0.8s ease-in-out infinite;
+        }
+
+        .eq-bar:nth-child(1) { animation-delay: 0s; height: 8px; }
+        .eq-bar:nth-child(2) { animation-delay: 0.15s; height: 14px; }
+        .eq-bar:nth-child(3) { animation-delay: 0.3s; height: 10px; }
+        .eq-bar:nth-child(4) { animation-delay: 0.1s; height: 16px; }
+        .eq-bar:nth-child(5) { animation-delay: 0.25s; height: 6px; }
+
+        @keyframes eqBounce {
+            0%, 100% { transform: scaleY(0.3); }
+            50%      { transform: scaleY(1); }
+        }
+
+        /* Note burst animation */
+        .note-burst {
+            position: fixed;
+            font-size: 1.5rem;
+            pointer-events: none;
+            z-index: 100;
+            animation: burstOut 1s ease-out forwards;
+        }
+
+        @keyframes burstOut {
+            0%   { opacity: 1; transform: translate(0, 0) scale(1); }
+            100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.5) rotate(180deg); }
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 10px 20px 30px;
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .header h1 { font-size: 1.8rem; }
+            .songs-grid { padding: 15px; gap: 15px; }
+            .song-card { padding: 20px; min-height: 180px; }
+            .song-emoji { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="nav"><a href="index.html">&larr; Terug naar Home</a></div>
+
+<!-- Floating music notes background -->
+<div class="floating-notes" id="floatingNotes"></div>
+
+<!-- Header -->
+<div class="header">
+    <h1>Muziekapp van 5C</h1>
+    <p>Klik op een liedje om het af te spelen!</p>
+</div>
+
+<!-- Visualizer -->
+<div class="visualizer-container">
+    <canvas id="visualizer"></canvas>
+</div>
+
+<!-- Unlock progress -->
+<div class="unlock-bar" id="unlockBar">
+    <div class="unlock-text" id="unlockText"></div>
+    <div class="unlock-track"><div class="unlock-fill" id="unlockFill"></div></div>
+    <div class="unlock-hint" id="unlockHint"></div>
+</div>
+
+<!-- Song cards -->
+<div class="songs-grid" id="songsGrid"></div>
+
+<!-- Toast notification -->
+<div class="toast" id="toast"></div>
+
+<!-- Footer -->
+<div class="footer">
+    Gemaakt door de leerlingen van 5C
+</div>
+
+<script>
+// ============================================================
+// NOOT DEFINITIES (MIDI nootnummers)
+// ============================================================
+const N = {
+    G3: 55, A3: 57, B3: 59,
+    C4: 60, D4: 62, Eb4: 63, E4: 64, F4: 65, Gb4: 66, G4: 67, Ab4: 68, A4: 69, Bb4: 70, B4: 71,
+    C5: 72, D5: 74, E5: 76, F5: 77, G5: 79
+};
+
+function midiToFreq(note) {
+    return 440 * Math.pow(2, (note - 69) / 12);
+}
+
+// ============================================================
+// LIEDJES DATA  [midiNoot, duurInTellingen]
+// ============================================================
+const songs = [
+    {
+        name: 'Vader Jacob',
+        emoji: '\uD83D\uDD14',
+        desc: 'Frans volksliedje',
+        color1: '#FF6B6B', color2: '#FFE66D',
+        bpm: 138,
+        notes: [
+            [N.C4,1],[N.D4,1],[N.E4,1],[N.C4,1],
+            [N.C4,1],[N.D4,1],[N.E4,1],[N.C4,1],
+            [N.E4,1],[N.F4,1],[N.G4,2],
+            [N.E4,1],[N.F4,1],[N.G4,2],
+            [N.G4,.5],[N.A4,.5],[N.G4,.5],[N.F4,.5],[N.E4,1],[N.C4,1],
+            [N.G4,.5],[N.A4,.5],[N.G4,.5],[N.F4,.5],[N.E4,1],[N.C4,1],
+            [N.C4,1],[N.G3,1],[N.C4,2],
+            [N.C4,1],[N.G3,1],[N.C4,2]
+        ]
+    },
+    {
+        name: 'Twinkle Twinkle',
+        emoji: '\u2B50',
+        desc: 'Twinkle Twinkle Little Star',
+        color1: '#a18cd1', color2: '#fbc2eb',
+        bpm: 110,
+        notes: [
+            [N.C4,1],[N.C4,1],[N.G4,1],[N.G4,1],[N.A4,1],[N.A4,1],[N.G4,2],
+            [N.F4,1],[N.F4,1],[N.E4,1],[N.E4,1],[N.D4,1],[N.D4,1],[N.C4,2],
+            [N.G4,1],[N.G4,1],[N.F4,1],[N.F4,1],[N.E4,1],[N.E4,1],[N.D4,2],
+            [N.G4,1],[N.G4,1],[N.F4,1],[N.F4,1],[N.E4,1],[N.E4,1],[N.D4,2],
+            [N.C4,1],[N.C4,1],[N.G4,1],[N.G4,1],[N.A4,1],[N.A4,1],[N.G4,2],
+            [N.F4,1],[N.F4,1],[N.E4,1],[N.E4,1],[N.D4,1],[N.D4,1],[N.C4,2]
+        ]
+    },
+    {
+        name: 'Happy Birthday',
+        emoji: '\uD83C\uDF82',
+        desc: 'Lang Zal Ze Leven!',
+        color1: '#f093fb', color2: '#f5576c',
+        bpm: 120,
+        notes: [
+            [N.C4,.75],[N.C4,.25],[N.D4,1],[N.C4,1],[N.F4,1],[N.E4,2],
+            [N.C4,.75],[N.C4,.25],[N.D4,1],[N.C4,1],[N.G4,1],[N.F4,2],
+            [N.C4,.75],[N.C4,.25],[N.C5,1],[N.A4,1],[N.F4,1],[N.E4,1],[N.D4,2],
+            [N.Bb4,.75],[N.Bb4,.25],[N.A4,1],[N.F4,1],[N.G4,1],[N.F4,2]
+        ]
+    },
+    {
+        name: 'Jingle Bells',
+        emoji: '\uD83C\uDF84',
+        desc: 'Kerstliedje',
+        color1: '#43e97b', color2: '#38f9d7',
+        bpm: 160,
+        notes: [
+            [N.E4,1],[N.E4,1],[N.E4,2],
+            [N.E4,1],[N.E4,1],[N.E4,2],
+            [N.E4,1],[N.G4,1],[N.C4,1.5],[N.D4,.5],
+            [N.E4,4],
+            [N.F4,1],[N.F4,1],[N.F4,1.5],[N.F4,.5],
+            [N.F4,1],[N.E4,1],[N.E4,1],[N.E4,1],
+            [N.E4,1],[N.D4,1],[N.D4,1],[N.E4,1],
+            [N.D4,2],[N.G4,2],
+            [N.E4,1],[N.E4,1],[N.E4,2],
+            [N.E4,1],[N.E4,1],[N.E4,2],
+            [N.E4,1],[N.G4,1],[N.C4,1.5],[N.D4,.5],
+            [N.E4,4],
+            [N.F4,1],[N.F4,1],[N.F4,1.5],[N.F4,.5],
+            [N.F4,1],[N.E4,1],[N.E4,1],[N.E4,1],
+            [N.G4,1],[N.G4,1],[N.F4,1],[N.D4,1],
+            [N.C4,4]
+        ]
+    },
+    {
+        name: 'Ode aan de Vreugde',
+        emoji: '\uD83C\uDFB6',
+        desc: 'Ludwig van Beethoven',
+        color1: '#4facfe', color2: '#00f2fe',
+        bpm: 120,
+        notes: [
+            [N.E4,1],[N.E4,1],[N.F4,1],[N.G4,1],
+            [N.G4,1],[N.F4,1],[N.E4,1],[N.D4,1],
+            [N.C4,1],[N.C4,1],[N.D4,1],[N.E4,1],
+            [N.E4,1.5],[N.D4,.5],[N.D4,2],
+            [N.E4,1],[N.E4,1],[N.F4,1],[N.G4,1],
+            [N.G4,1],[N.F4,1],[N.E4,1],[N.D4,1],
+            [N.C4,1],[N.C4,1],[N.D4,1],[N.E4,1],
+            [N.D4,1.5],[N.C4,.5],[N.C4,2],
+            [N.D4,1],[N.D4,1],[N.E4,1],[N.C4,1],
+            [N.D4,1],[N.E4,.5],[N.F4,.5],[N.E4,1],[N.C4,1],
+            [N.D4,1],[N.E4,.5],[N.F4,.5],[N.E4,1],[N.D4,1],
+            [N.C4,1],[N.D4,1],[N.G3,2],
+            [N.E4,1],[N.E4,1],[N.F4,1],[N.G4,1],
+            [N.G4,1],[N.F4,1],[N.E4,1],[N.D4,1],
+            [N.C4,1],[N.C4,1],[N.D4,1],[N.E4,1],
+            [N.D4,1.5],[N.C4,.5],[N.C4,2]
+        ]
+    },
+    {
+        name: 'Mary Had a Little Lamb',
+        emoji: '\uD83D\uDC11',
+        desc: 'Engels kinderliedje',
+        color1: '#fd79a8', color2: '#e17055',
+        bpm: 120,
+        notes: [
+            [N.E4,1],[N.D4,1],[N.C4,1],[N.D4,1],[N.E4,1],[N.E4,1],[N.E4,2],
+            [N.D4,1],[N.D4,1],[N.D4,2],[N.E4,1],[N.G4,1],[N.G4,2],
+            [N.E4,1],[N.D4,1],[N.C4,1],[N.D4,1],[N.E4,1],[N.E4,1],[N.E4,1],[N.E4,1],
+            [N.D4,1],[N.D4,1],[N.E4,1],[N.D4,1],[N.C4,4]
+        ]
+    },
+    {
+        name: 'Au Clair de la Lune',
+        emoji: '\uD83C\uDF19',
+        desc: 'Frans volksliedje',
+        color1: '#2d3436', color2: '#636e72',
+        bpm: 108,
+        notes: [
+            [N.C4,1],[N.C4,1],[N.C4,1],[N.D4,1],[N.E4,2],[N.D4,2],
+            [N.C4,1],[N.E4,1],[N.D4,1],[N.D4,1],[N.C4,4],
+            [N.C4,1],[N.C4,1],[N.C4,1],[N.D4,1],[N.E4,2],[N.D4,2],
+            [N.C4,1],[N.E4,1],[N.D4,1],[N.D4,1],[N.C4,4],
+            [N.D4,1],[N.D4,1],[N.D4,1],[N.D4,1],[N.A3,2],[N.A3,2],
+            [N.D4,1],[N.C4,1],[N.B3,1],[N.A3,1],[N.G3,4],
+            [N.C4,1],[N.C4,1],[N.C4,1],[N.D4,1],[N.E4,2],[N.D4,2],
+            [N.C4,1],[N.E4,1],[N.D4,1],[N.D4,1],[N.C4,4]
+        ]
+    },
+    {
+        name: 'Hot Cross Buns',
+        emoji: '\uD83C\uDF5E',
+        desc: 'Engels kinderliedje',
+        color1: '#e17055', color2: '#fdcb6e',
+        bpm: 110,
+        notes: [
+            [N.E4,1],[N.D4,1],[N.C4,2],
+            [N.E4,1],[N.D4,1],[N.C4,2],
+            [N.C4,.5],[N.C4,.5],[N.C4,.5],[N.C4,.5],[N.D4,.5],[N.D4,.5],[N.D4,.5],[N.D4,.5],
+            [N.E4,1],[N.D4,1],[N.C4,2]
+        ]
+    },
+    {
+        name: 'London Bridge',
+        emoji: '\uD83C\uDF09',
+        desc: 'Engels volksliedje',
+        color1: '#0984e3', color2: '#74b9ff',
+        bpm: 130,
+        notes: [
+            [N.G4,1.5],[N.A4,.5],[N.G4,1],[N.F4,1],[N.E4,1],[N.F4,1],[N.G4,2],
+            [N.D4,1],[N.E4,1],[N.F4,2],
+            [N.E4,1],[N.F4,1],[N.G4,2],
+            [N.G4,1.5],[N.A4,.5],[N.G4,1],[N.F4,1],[N.E4,1],[N.F4,1],[N.G4,2],
+            [N.D4,2],[N.G4,2],[N.E4,2],[N.C4,4]
+        ]
+    },
+    {
+        name: 'Rij Rij Rij',
+        emoji: '\u26F5',
+        desc: 'Row Row Row Your Boat',
+        color1: '#00b894', color2: '#55efc4',
+        bpm: 120,
+        notes: [
+            [N.C4,1.5],[N.C4,.5],[N.C4,1],[N.D4,.5],[N.E4,1.5],
+            [N.E4,1],[N.D4,.5],[N.E4,1],[N.F4,.5],[N.G4,3],
+            [N.C5,1],[N.G4,1],[N.E4,1],[N.C4,1],
+            [N.G4,1.5],[N.F4,.5],[N.E4,1.5],[N.D4,.5],[N.C4,3]
+        ]
+    }
+];
+
+// ============================================================
+// AUDIO ENGINE
+// ============================================================
+let audioCtx = null;
+let analyser = null;
+let songGainNode = null;
+let activeOscillators = [];
+let currentlyPlaying = -1;
+let playStartTime = 0;
+let playTotalDuration = 0;
+let animFrameId = null;
+
+function initAudio() {
+    if (audioCtx) return;
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 256;
+    analyser.smoothingTimeConstant = 0.8;
+    analyser.connect(audioCtx.destination);
+    startVisualizer();
+}
+
+function playNote(midiNote, startTime, durationSec) {
+    const freq = midiToFreq(midiNote);
+    const soundDur = durationSec * 0.88;
+
+    // Main oscillator - triangle for warm sound
+    const osc1 = audioCtx.createOscillator();
+    osc1.type = 'triangle';
+    osc1.frequency.value = freq;
+
+    // Soft harmonic
+    const osc2 = audioCtx.createOscillator();
+    osc2.type = 'sine';
+    osc2.frequency.value = freq * 2;
+
+    const harmonicGain = audioCtx.createGain();
+    harmonicGain.gain.value = 0.12;
+
+    // Note envelope
+    const noteGain = audioCtx.createGain();
+    const attack = 0.015;
+    const decay = 0.08;
+    const sustainLevel = 0.55;
+    const release = Math.min(0.1, soundDur * 0.2);
+    const vol = 0.28;
+
+    noteGain.gain.setValueAtTime(0, startTime);
+    noteGain.gain.linearRampToValueAtTime(vol, startTime + attack);
+    noteGain.gain.linearRampToValueAtTime(vol * sustainLevel, startTime + attack + decay);
+    noteGain.gain.setValueAtTime(vol * sustainLevel, startTime + soundDur - release);
+    noteGain.gain.linearRampToValueAtTime(0, startTime + soundDur);
+
+    // Connect
+    osc1.connect(noteGain);
+    osc2.connect(harmonicGain);
+    harmonicGain.connect(noteGain);
+    noteGain.connect(songGainNode);
+
+    osc1.start(startTime);
+    osc1.stop(startTime + soundDur + 0.01);
+    osc2.start(startTime);
+    osc2.stop(startTime + soundDur + 0.01);
+
+    activeOscillators.push(osc1, osc2);
+}
+
+function playSong(index) {
+    initAudio();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    stopSong();
+
+    const song = songs[index];
+    const beatDur = 60 / song.bpm;
+
+    songGainNode = audioCtx.createGain();
+    songGainNode.gain.value = 1;
+    songGainNode.connect(analyser);
+
+    let time = audioCtx.currentTime + 0.05;
+    playStartTime = time;
+
+    for (const [note, beats] of song.notes) {
+        const dur = beats * beatDur;
+        playNote(note, time, dur);
+        time += dur;
+    }
+
+    playTotalDuration = time - playStartTime;
+    currentlyPlaying = index;
+    updateUI();
+    startProgressTracker();
+}
+
+function stopSong() {
+    if (songGainNode) {
+        try {
+            songGainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+            songGainNode.disconnect();
+        } catch(e) {}
+        songGainNode = null;
+    }
+    for (const osc of activeOscillators) {
+        try { osc.stop(); } catch(e) {}
+    }
+    activeOscillators = [];
+
+    if (animFrameId) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+    }
+
+    const prevPlaying = currentlyPlaying;
+    currentlyPlaying = -1;
+    if (prevPlaying >= 0) updateCardState(prevPlaying, false);
+}
+
+function toggleSong(index) {
+    if (index >= getUnlockedCount()) return; // locked
+    if (currentlyPlaying === index) {
+        stopSong();
+    } else {
+        playSong(index);
+        createNoteBurst(index);
+    }
+}
+
+// ============================================================
+// UNLOCK SYSTEM (sessionStorage)
+// ============================================================
+function getTotal() {
+    return parseInt(sessionStorage.getItem('klas5c_totalCorrect') || '0');
+}
+
+function getUnlockedCount() {
+    return Math.min(1 + Math.floor(getTotal() / 20), songs.length);
+}
+
+function updateUnlockBar() {
+    const total = getTotal();
+    const unlocked = getUnlockedCount();
+    const allUnlocked = unlocked >= songs.length;
+
+    const textEl = document.getElementById('unlockText');
+    const fillEl = document.getElementById('unlockFill');
+    const hintEl = document.getElementById('unlockHint');
+
+    textEl.textContent = allUnlocked
+        ? '\uD83C\uDF89 Alle ' + songs.length + ' liedjes zijn vrijgespeeld!'
+        : '\uD83D\uDD13 ' + unlocked + ' van ' + songs.length + ' liedjes vrijgespeeld';
+
+    if (allUnlocked) {
+        fillEl.style.width = '100%';
+        hintEl.textContent = '';
+    } else {
+        const inBucket = total % 20;
+        fillEl.style.width = (inBucket / 20 * 100) + '%';
+        const remaining = 20 - inBucket;
+        hintEl.innerHTML = 'Nog ' + remaining + ' goede antwoorden voor het volgende liedje! '
+            + '<a href="tafels.html">Tafels</a> of <a href="frans.html">Frans</a> oefenen?';
+    }
+
+    // Update lock state on all cards
+    songs.forEach((_, i) => {
+        const card = document.getElementById('card-' + i);
+        if (!card) return;
+        if (i < unlocked) {
+            card.classList.remove('locked');
+        } else {
+            card.classList.add('locked');
+        }
+    });
+}
+
+function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+// ============================================================
+// PROGRESS TRACKING
+// ============================================================
+function startProgressTracker() {
+    function tick() {
+        if (currentlyPlaying < 0 || !audioCtx) return;
+
+        const elapsed = audioCtx.currentTime - playStartTime;
+        const progress = Math.min(elapsed / playTotalDuration, 1);
+
+        const fill = document.querySelector(`#card-${currentlyPlaying} .progress-fill`);
+        if (fill) fill.style.width = `${progress * 100}%`;
+
+        if (progress >= 1) {
+            stopSong();
+            return;
+        }
+        animFrameId = requestAnimationFrame(tick);
+    }
+    animFrameId = requestAnimationFrame(tick);
+}
+
+// ============================================================
+// VISUALIZER
+// ============================================================
+function startVisualizer() {
+    const canvas = document.getElementById('visualizer');
+    const ctx = canvas.getContext('2d');
+
+    function resize() {
+        canvas.width = canvas.offsetWidth * window.devicePixelRatio;
+        canvas.height = canvas.offsetHeight * window.devicePixelRatio;
+        ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const bufLen = analyser.frequencyBinCount;
+    const dataArray = new Uint8Array(bufLen);
+
+    const colors = ['#ee7752','#e73c7e','#23a6d5','#23d5ab','#f7d794','#a18cd1','#f093fb','#43e97b','#4facfe'];
+
+    function draw() {
+        requestAnimationFrame(draw);
+        analyser.getByteFrequencyData(dataArray);
+
+        const w = canvas.offsetWidth;
+        const h = canvas.offsetHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        const bars = Math.min(bufLen, 64);
+        const barW = w / bars;
+
+        for (let i = 0; i < bars; i++) {
+            const val = dataArray[i] / 255;
+            const barH = val * h * 0.9;
+            const color = colors[i % colors.length];
+            ctx.fillStyle = color;
+            ctx.globalAlpha = 0.8;
+            const x = i * barW;
+            ctx.beginPath();
+            ctx.roundRect(x + 1, h - barH, barW - 2, barH, [4, 4, 0, 0]);
+            ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+    }
+    draw();
+}
+
+// ============================================================
+// MIDI FILE GENERATOR
+// ============================================================
+function writeVarLen(value) {
+    if (value < 0) value = 0;
+    const bytes = [];
+    bytes.push(value & 0x7F);
+    value >>= 7;
+    while (value > 0) {
+        bytes.unshift((value & 0x7F) | 0x80);
+        value >>= 7;
+    }
+    return bytes;
+}
+
+function generateMidiFile(song) {
+    const PPQ = 480;
+    const usPerBeat = Math.round(60000000 / song.bpm);
+    const track = [];
+
+    // Tempo meta event
+    track.push(...writeVarLen(0), 0xFF, 0x51, 0x03,
+        (usPerBeat >> 16) & 0xFF, (usPerBeat >> 8) & 0xFF, usPerBeat & 0xFF);
+
+    // Program change: Acoustic Grand Piano
+    track.push(...writeVarLen(0), 0xC0, 0x00);
+
+    let gap = 0;
+    for (const [midiNote, beats] of song.notes) {
+        const totalTicks = Math.round(beats * PPQ);
+        const soundTicks = Math.round(totalTicks * 0.9);
+        const gapTicks = totalTicks - soundTicks;
+
+        // Note On
+        track.push(...writeVarLen(gap));
+        track.push(0x90, midiNote, 100);
+
+        // Note Off
+        track.push(...writeVarLen(soundTicks));
+        track.push(0x80, midiNote, 64);
+
+        gap = gapTicks;
+    }
+
+    // End of track
+    track.push(...writeVarLen(gap), 0xFF, 0x2F, 0x00);
+
+    // Header chunk
+    const header = [
+        0x4D, 0x54, 0x68, 0x64,
+        0x00, 0x00, 0x00, 0x06,
+        0x00, 0x00,
+        0x00, 0x01,
+        (PPQ >> 8) & 0xFF, PPQ & 0xFF
+    ];
+
+    // Track chunk
+    const trackLen = track.length;
+    const trackHeader = [
+        0x4D, 0x54, 0x72, 0x6B,
+        (trackLen >> 24) & 0xFF, (trackLen >> 16) & 0xFF,
+        (trackLen >> 8) & 0xFF, trackLen & 0xFF
+    ];
+
+    return new Uint8Array([...header, ...trackHeader, ...track]);
+}
+
+function downloadMidi(index) {
+    const song = songs[index];
+    const data = generateMidiFile(song);
+    const blob = new Blob([data], { type: 'audio/midi' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = song.name.replace(/\s+/g, '_') + '.mid';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+// ============================================================
+// UI
+// ============================================================
+function buildUI() {
+    const grid = document.getElementById('songsGrid');
+    const unlocked = getUnlockedCount();
+
+    songs.forEach((song, i) => {
+        const card = document.createElement('div');
+        const isLocked = i >= unlocked;
+        card.className = 'song-card' + (isLocked ? ' locked' : '');
+        card.id = `card-${i}`;
+        card.style.background = `linear-gradient(135deg, ${song.color1}, ${song.color2})`;
+        card.onclick = (e) => {
+            if (e.target.closest('.download-btn')) return;
+            toggleSong(i);
+        };
+
+        card.innerHTML = `
+            <button class="download-btn" onclick="downloadMidi(${i})" title="Download MIDI">
+                \u2B07
+            </button>
+            <div class="song-emoji">${isLocked ? '\uD83D\uDD12' : song.emoji}</div>
+            <div class="song-name">${isLocked ? 'Liedje ' + (i + 1) : song.name}</div>
+            <div class="song-desc">${isLocked ? 'Oefen om vrij te spelen!' : song.desc}</div>
+            <div class="play-btn">
+                <div class="${isLocked ? '' : 'play-icon'}" id="icon-${i}">${isLocked ? '\uD83D\uDD12' : ''}</div>
+            </div>
+            <div class="mini-eq">
+                <div class="eq-bar"></div><div class="eq-bar"></div>
+                <div class="eq-bar"></div><div class="eq-bar"></div>
+                <div class="eq-bar"></div>
+            </div>
+            <div class="progress-bar"><div class="progress-fill"></div></div>
+        `;
+
+        grid.appendChild(card);
+    });
+
+    updateUnlockBar();
+}
+
+function updateUI() {
+    songs.forEach((_, i) => {
+        updateCardState(i, i === currentlyPlaying);
+    });
+}
+
+function updateCardState(index, isPlaying) {
+    const card = document.getElementById(`card-${index}`);
+    const icon = document.getElementById(`icon-${index}`);
+    if (!card || !icon) return;
+
+    if (isPlaying) {
+        card.classList.add('playing');
+        icon.className = 'stop-icon';
+    } else {
+        card.classList.remove('playing');
+        icon.className = 'play-icon';
+        const fill = card.querySelector('.progress-fill');
+        if (fill) fill.style.width = '0%';
+    }
+}
+
+// Note burst effect
+function createNoteBurst(index) {
+    const card = document.getElementById(`card-${index}`);
+    const rect = card.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const noteSymbols = ['\u266A', '\u266B', '\u2669', '\u266C', '\u2728'];
+
+    for (let i = 0; i < 8; i++) {
+        const el = document.createElement('div');
+        el.className = 'note-burst';
+        el.textContent = noteSymbols[i % noteSymbols.length];
+        const angle = (i / 8) * Math.PI * 2;
+        const dist = 60 + Math.random() * 40;
+        el.style.left = cx + 'px';
+        el.style.top = cy + 'px';
+        el.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+        el.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1000);
+    }
+}
+
+// Floating background notes
+function createFloatingNotes() {
+    const container = document.getElementById('floatingNotes');
+    const symbols = ['\u266A', '\u266B', '\u2669', '\u266C'];
+    for (let i = 0; i < 18; i++) {
+        const note = document.createElement('div');
+        note.className = 'floating-note';
+        note.textContent = symbols[i % symbols.length];
+        note.style.left = Math.random() * 100 + '%';
+        note.style.fontSize = (1.2 + Math.random() * 1.5) + 'rem';
+        note.style.animationDuration = (12 + Math.random() * 16) + 's';
+        note.style.animationDelay = (Math.random() * 15) + 's';
+        container.appendChild(note);
+    }
+}
+
+// ============================================================
+// INIT
+// ============================================================
+createFloatingNotes();
+buildUI();
+
+// Check for unlock changes when returning to this page
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refreshUnlocks();
+});
+window.addEventListener('pageshow', refreshUnlocks);
+
+function refreshUnlocks() {
+    const unlocked = getUnlockedCount();
+    songs.forEach((song, i) => {
+        const card = document.getElementById('card-' + i);
+        if (!card) return;
+        const wasLocked = card.classList.contains('locked');
+        const isNowUnlocked = i < unlocked;
+        if (wasLocked && isNowUnlocked) {
+            // Reveal the song!
+            card.classList.remove('locked');
+            card.querySelector('.song-emoji').textContent = song.emoji;
+            card.querySelector('.song-name').textContent = song.name;
+            card.querySelector('.song-desc').textContent = song.desc;
+            const icon = document.getElementById('icon-' + i);
+            icon.className = 'play-icon';
+            icon.textContent = '';
+            showToast('\uD83C\uDF89 Nieuw liedje vrijgespeeld: ' + song.name + '!');
+        } else if (!isNowUnlocked) {
+            card.classList.add('locked');
+        }
+    });
+    updateUnlockBar();
+}
+</script>
+</body>
+</html>
